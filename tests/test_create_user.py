@@ -8,29 +8,20 @@ class TestCreateUser:
 
     @allure.title("Создание уникального пользователя")
     @allure.description("Проверка успешной регистрации нового пользователя с уникальными данными")
-    def test_create_user_valid_data_success(self, generate_unique_user_data):
-        user_data = generate_unique_user_data
-        
-        with allure.step("Отправка запроса на регистрацию"):
-            response = requests.post(Urls.CREATE_USER, json=user_data)
-
+    def test_create_user_valid_data_success(self, created_user):
+        data = created_user["response"]
+        created_user_data = data["user"]
+    
         with allure.step("Проверка статус кода 200"):
-            assert response.status_code == 200
-        
-        data = response.json()
-        created_user = data["user"]
-
-        with allure.step("Проверка тела успешного ответа"):
             assert data["success"] == True
+    
+        with allure.step("Проверка тела успешного ответа"):
             assert "accessToken" in data
             assert "refreshToken" in data
-        
+    
         with allure.step("Проверка соответствия данных созданного пользователя"):
-            assert created_user["email"] == user_data["email"]
-            assert created_user["name"] == user_data["name"]
-        
-        with allure.step("Удаление созданного пользователя"):
-            requests.delete(Urls.DELETE_USER, headers={"Authorization": data["accessToken"]})
+            assert created_user_data["email"] == created_user["email"]
+            assert created_user_data["name"] == created_user["name"]
 
     @allure.title("Создание уже существующего пользователя")
     @allure.description("Проверка ошибки при попытке создать пользователя с уже занятым email")

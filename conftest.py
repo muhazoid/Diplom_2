@@ -1,27 +1,9 @@
 import pytest
 import requests
-import random
-import string
 import allure
 from urls import Urls
+from helpers import generate_unique_email, generate_random_string
 
-def generate_random_string(length):
-    """Генерирует случайную строку заданной длины из строчных букв"""
-    letters = string.ascii_lowercase
-    random_string = ''.join(random.choice(letters) for i in range(length))
-    return random_string
-
-def generate_unique_email():
-    """Генерирует уникальный email"""
-    first_name = "alexey"
-    last_name = "chikichev" 
-    cohort = "42"
-    random_digits = str(random.randint(1000, 9999))
-    login = f"{first_name}_{last_name}_{cohort}_{random_digits}"
-    domains = ["yandex.ru", "ya.ru", "gmail.com", "mail.ru"]
-    domain = random.choice(domains)
-    email = f"{login}@{domain}"
-    return email
 
 @pytest.fixture
 def generate_unique_user_data():
@@ -69,3 +51,25 @@ def get_available_ingredients():
         ingredients = [item["_id"] for item in data["data"][:2]]
     
     return ingredients
+
+@pytest.fixture
+def created_user(generate_unique_user_data):
+    """Создает пользователя и удаляет его после теста"""
+    user_data = generate_unique_user_data
+    
+    with allure.step("Регистрация нового пользователя"):
+        response = requests.post(Urls.CREATE_USER, json=user_data)
+    
+    data = response.json()
+    
+    yield {
+        "email": user_data["email"],
+        "password": user_data["password"],
+        "name": user_data["name"],
+        "access_token": data.get("accessToken"),
+        "refresh_token": data.get("refreshToken"),
+        "response": data
+    }
+    
+    with allure.step("Удаление пользователя после теста"):
+        requests.delete(Urls.DELETE_USER, headers={"Authorization": data.get("accessToken")})
