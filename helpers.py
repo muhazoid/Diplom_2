@@ -9,8 +9,8 @@ def generate_random_string(length):
 
 def generate_unique_email():
     """Генерирует уникальный email"""
-    first_name = "alexey"
-    last_name = "chikichev" 
+    first_name = "tratata"
+    last_name = "tratata" 
     cohort = "42"
     random_digits = str(random.randint(1000, 9999))
     login = f"{first_name}_{last_name}_{cohort}_{random_digits}"
